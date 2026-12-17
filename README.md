@@ -1,10 +1,10 @@
 # Kaleidoscope
 
-A full-screen rainbow mosaic kaleidoscope with a mirrored, recursively tiled pattern.
+A full-screen stained-glass kaleidoscope with a mirrored, recursively tiled rainbow mosaic.
 
 ## Use it
 
-- Press and hold the left/right controls or **← / →** arrow keys to smoothly turn the pattern. A short press nudges it by one step.
+- Press and hold the left/right controls or **← / →** arrow keys to smoothly turn the wheel and slowly shift its colours. A short press nudges it by one step.
 - Open the **?** button at any time to revisit the instructions.
 
 ## GitHub Pages
