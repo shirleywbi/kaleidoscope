@@ -49,25 +49,14 @@
     .help-button:hover, .nav-button:hover { background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.4); transform: translateY(-2px); }
     .help-button { pointer-events: auto; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; }
     .help-button svg { width: 18px; height: 18px; }
-    .center-caption {
-      position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); text-align: center; pointer-events: none;
-      width: min(90vw, 520px); text-shadow: 0 2px 24px rgba(22, 8, 42, .42);
-    }
-    .eyebrow { margin: 0 0 14px; color: rgba(255,255,255,.78); font-size: 10px; font-weight: 700; letter-spacing: .27em; text-transform: uppercase; }
-    h1 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: clamp(48px, 9vw, 100px); font-weight: 400; letter-spacing: -.055em; line-height: .9; }
-    .caption { margin: 18px 0 0; color: rgba(255,255,255,.8); font-family: Georgia, "Times New Roman", serif; font-size: clamp(15px, 2vw, 19px); font-style: italic; }
     .controls {
-      position: fixed; left: 50%; bottom: clamp(22px, 4vh, 42px); transform: translateX(-50%); display: flex; align-items: center; gap: 18px;
+      position: fixed; left: 50%; bottom: clamp(22px, 4vh, 42px); transform: translateX(-50%); display: flex; align-items: center; gap: 12px;
       padding: 10px 12px; border: 1px solid var(--line); border-radius: 999px; background: rgba(23, 15, 41, .5);
       backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); box-shadow: 0 12px 50px rgba(11, 5, 23, .2);
     }
     .nav-button { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; flex: 0 0 auto; }
     .nav-button svg { width: 19px; height: 19px; }
-    .pattern-info { width: 148px; text-align: center; }
-    .pattern-name { display: block; font-size: 12px; font-weight: 650; letter-spacing: .04em; }
-    .pattern-count { display: block; margin-top: 4px; color: var(--muted); font-size: 10px; letter-spacing: .13em; text-transform: uppercase; }
-    .hint { position: fixed; right: clamp(20px, 4vw, 46px); bottom: 42px; color: rgba(255,255,255,.65); font-size: 11px; letter-spacing: .08em; }
-    .hint kbd { display: inline-grid; place-items: center; min-width: 22px; height: 22px; margin: 0 3px; border: 1px solid rgba(255,255,255,.3); border-radius: 6px; background: rgba(255,255,255,.08); font: inherit; }
+    .nav-button { touch-action: none; user-select: none; -webkit-user-select: none; }
     .modal-backdrop {
       position: fixed; inset: 0; display: grid; place-items: center; padding: 22px; z-index: 5;
       background: rgba(12, 8, 23, .4); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
@@ -93,12 +82,8 @@
     .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
     @media (max-width: 700px) {
       .edition { display: none; }
-      .hint { display: none; }
       .controls { bottom: 24px; gap: 11px; }
       .nav-button { width: 44px; height: 44px; }
-      .pattern-info { width: 126px; }
-      .center-caption { top: 43%; }
-      .caption { margin-top: 13px; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
@@ -116,21 +101,14 @@
     </button>
   </header>
   <main>
-    <div class="center-caption" aria-live="polite">
-      <p class="eyebrow">A moment of wonder</p>
-      <h1>Kaleidoscope</h1>
-      <p class="caption" id="caption">Turn a little. See a lot.</p>
-    </div>
     <div class="controls" aria-label="Kaleidoscope controls">
       <button class="nav-button" id="previous" type="button" aria-label="Turn left">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m14.5 5-7 7 7 7"></path></svg>
       </button>
-      <div class="pattern-info" aria-live="polite" aria-atomic="true"><span class="pattern-name" id="pattern-name">Petal dreams</span><span class="pattern-count" id="pattern-count">01 / 12</span></div>
       <button class="nav-button" id="next" type="button" aria-label="Turn right">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m9.5 5 7 7-7 7"></path></svg>
       </button>
     </div>
-    <p class="hint"><kbd>←</kbd> <kbd>→</kbd> to turn</p>
   </main>
   <div class="modal-backdrop" id="instructions" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-description">
     <section class="modal">
@@ -139,8 +117,8 @@
       <h2 id="modal-title">A world in motion.</h2>
       <p class="modal-intro" id="modal-description">Take a breath, turn the dial, and let the colours find their own way.</p>
       <ul class="instructions">
-        <li><span class="instruction-icon" aria-hidden="true">← →</span><span>Use the arrows on screen or your keyboard to turn the kaleidoscope.</span></li>
-        <li><span class="instruction-icon" aria-hidden="true">✦</span><span>Each turn reveals a new colourway and a shifting, mirrored pattern.</span></li>
+        <li><span class="instruction-icon" aria-hidden="true">← →</span><span>Press and hold the arrows on screen or your keyboard to smoothly turn the kaleidoscope.</span></li>
+        <li><span class="instruction-icon" aria-hidden="true">✦</span><span>Each turn reveals a new angle on the mirrored rainbow mosaic.</span></li>
         <li><span class="instruction-icon" aria-hidden="true">?</span><span>Tap the question mark anytime to see these tips again.</span></li>
       </ul>
       <button class="start-button" id="start" type="button">Enter the kaleidoscope <span aria-hidden="true">→</span></button>
@@ -151,25 +129,23 @@
       const canvas = document.querySelector('#art');
       const ctx = canvas.getContext('2d', { alpha: true });
       const modal = document.querySelector('#instructions');
-      const names = ['Petal dreams', 'Candy cosmos', 'Electric bloom', 'Golden hour', 'Blue reverie', 'Wildflower', 'Velvet orbit', 'Solar flare', 'Moon garden', 'Prism tide', 'Secret garden', 'Afterglow'];
-      const captions = ['Turn a little. See a lot.', 'A little magic in every direction.', 'Colour has a way of finding you.', 'Stay awhile in the in-between.', 'Let the light take the long way home.', 'Every angle, a new beginning.', 'A softer kind of wonderful.', 'Small shifts. Infinite worlds.', 'Find your own bright side.', 'Somewhere between dream and daylight.', 'Look closer. There is always more.', 'Keep turning toward the light.'];
-      const total = names.length;
       const symmetry = 8;
-      let step = 0;
       let rotation = 0;
-      let targetRotation = 0;
       let width = 0;
       let height = 0;
       let dpr = 1;
       let renderFrame = 0;
+      let holdFrame = 0;
+      let holdDirection = 0;
+      let holdStartedAt = 0;
+      let holdBaseRotation = 0;
+      let lastFrameTime = 0;
       const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-      const hueFor = index => (index * 31 + 16) % 360;
-      const color = (hue, sat = 90, light = 65, alpha = 1) => `hsla(${hue}, ${sat}%, ${light}%, ${alpha})`;
 
       function resize() {
-        dpr = Math.min(window.devicePixelRatio || 1, 1.25);
         width = window.innerWidth;
         height = window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 1.25, Math.sqrt(1500000 / (width * height)));
         canvas.width = Math.round(width * dpr);
         canvas.height = Math.round(height * dpr);
         canvas.style.width = `${width}px`;
@@ -177,90 +153,55 @@
         scheduleRender();
       }
 
-      function petal(radius, hue, variation, scale = 1) {
-        ctx.save();
-        ctx.scale(scale, scale);
-        const gradient = ctx.createLinearGradient(0, -radius * .7, radius * .4, radius * .7);
-        gradient.addColorStop(0, color(hue + variation, 96, 62, .84));
-        gradient.addColorStop(.52, color(hue + variation + 28, 94, 49, .76));
-        gradient.addColorStop(1, color(hue + variation + 65, 94, 36, .82));
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.bezierCurveTo(-radius * .16, -radius * .34, -radius * .22, -radius * .84, 0, -radius);
-        ctx.bezierCurveTo(radius * .2, -radius * .78, radius * .18, -radius * .3, 0, 0);
-        ctx.fillStyle = gradient;
-        ctx.fill();
-        ctx.strokeStyle = color(hue + variation + 70, 95, 66, .62);
-        ctx.lineWidth = Math.max(1, radius * .012);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(0, -radius * .08);
-        ctx.quadraticCurveTo(radius * .05, -radius * .5, 0, -radius * .88);
-        ctx.strokeStyle = color(hue + variation + 100, 94, 70, .44);
-        ctx.lineWidth = Math.max(1, radius * .008);
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      function drawMotif(radius, hue, variant) {
-        const petalCount = 4 + variant % 3;
-        const orbit = radius * (.17 + (variant % 2) * .04);
-        for (let ring = 0; ring < 2; ring++) {
-          const count = petalCount + ring * 2;
-          const length = radius * (.34 - ring * .09);
-          ctx.save();
-          ctx.rotate(variant * .17);
-          for (let i = 0; i < count; i++) {
-            ctx.save();
-            ctx.rotate(i * Math.PI * 2 / count);
-            ctx.translate(0, -orbit * (ring + .55));
-            petal(length, hue, i * (360 / count) + ring * 34, 1 + .07 * Math.sin(variant + i));
-            ctx.restore();
-          }
-          ctx.restore();
+      function drawTriangle(a, b, c, depth) {
+        if (depth > 0) {
+          const ab = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+          const bc = [(b[0] + c[0]) / 2, (b[1] + c[1]) / 2];
+          const ca = [(c[0] + a[0]) / 2, (c[1] + a[1]) / 2];
+          drawTriangle(a, ab, ca, depth - 1);
+          drawTriangle(ab, b, bc, depth - 1);
+          drawTriangle(ca, bc, c, depth - 1);
+          drawTriangle(ab, bc, ca, depth - 1);
+          return;
         }
-        const center = ctx.createRadialGradient(0, 0, radius * .015, 0, 0, radius * .13);
-        center.addColorStop(0, color(hue + 55, 96, 62));
-        center.addColorStop(.18, color(hue + 155, 94, 48));
-        center.addColorStop(.62, color(hue + 8, 96, 39, .92));
-        center.addColorStop(1, color(hue + 310, 92, 28, .42));
+        const x = (a[0] + b[0] + c[0]) / 3;
+        const y = (a[1] + b[1] + c[1]) / 3;
+        const angle = Math.atan2(y, x) + Math.PI * 2;
+        const distance = Math.hypot(x, y);
+        const hue = (angle * 57.3 + distance * .12) % 360;
+        const lightness = 32 + Math.min(distance / 180, 1) * 13;
         ctx.beginPath();
-        ctx.arc(0, 0, radius * .13, 0, Math.PI * 2);
-        ctx.fillStyle = center;
+        ctx.moveTo(a[0], a[1]);
+        ctx.lineTo(b[0], b[1]);
+        ctx.lineTo(c[0], c[1]);
+        ctx.closePath();
+        ctx.fillStyle = `hsl(${hue} 88% ${lightness}%)`;
         ctx.fill();
-        ctx.strokeStyle = color(hue + 185, 90, 65, .72);
-        ctx.lineWidth = Math.max(1, radius * .009);
+        ctx.strokeStyle = 'rgba(12, 8, 24, .38)';
+        ctx.lineWidth = 1;
         ctx.stroke();
-        for (let i = 0; i < 6; i++) {
-          ctx.save();
-          ctx.rotate(i * Math.PI / 3);
-          ctx.beginPath();
-          ctx.arc(radius * .19, 0, radius * .016, 0, Math.PI * 2);
-          ctx.fillStyle = color(hue + i * 60, 96, 61, .88);
-          ctx.fill();
-          ctx.restore();
-        }
       }
 
       function render() {
         if (!width || !height) return;
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        const hue = hueFor(step);
-        const radius = Math.hypot(width, height) * .64;
         ctx.clearRect(0, 0, width, height);
-        document.documentElement.style.setProperty('--background-hue', `${hue}deg`);
+        const radius = Math.hypot(width, height) * .72;
         ctx.save();
         ctx.translate(width / 2, height / 2);
-        ctx.globalCompositeOperation = 'source-over';
         for (let i = 0; i < symmetry; i++) {
           ctx.save();
           ctx.rotate(i * Math.PI * 2 / symmetry);
           if (i % 2) ctx.scale(1, -1);
-          drawMotif(radius, hue, step + i);
+          drawTriangle(
+            [0, 0],
+            [radius * Math.cos(-Math.PI / symmetry), radius * Math.sin(-Math.PI / symmetry)],
+            [radius * Math.cos(Math.PI / symmetry), radius * Math.sin(Math.PI / symmetry)],
+            3
+          );
           ctx.restore();
         }
         ctx.restore();
-        ctx.globalCompositeOperation = 'source-over';
       }
 
       function scheduleRender() {
@@ -271,16 +212,45 @@
         });
       }
 
-      function turn(direction) {
-        step = (step + direction + total) % total;
-        targetRotation += direction * Math.PI / 12;
-        rotation = targetRotation;
+      function animateHold(timestamp) {
+        if (!holdDirection) return;
+        if (lastFrameTime) {
+          rotation += holdDirection * Math.min((timestamp - lastFrameTime) / 1000, .05) * 1.5;
+          canvas.style.transform = `rotate(${rotation}rad)`;
+        }
+        lastFrameTime = timestamp;
+        holdFrame = requestAnimationFrame(animateHold);
+      }
+
+      function startHold(direction) {
+        if (holdDirection) return;
+        holdDirection = direction;
+        holdStartedAt = performance.now();
+        holdBaseRotation = rotation;
+        lastFrameTime = 0;
+        canvas.style.transitionDuration = '0ms';
+        if (!reducedMotion.matches) holdFrame = requestAnimationFrame(animateHold);
+      }
+
+      function stopHold(commitTap = true) {
+        if (!holdDirection) return;
+        const direction = holdDirection;
+        const heldFor = performance.now() - holdStartedAt;
+        holdDirection = 0;
+        if (holdFrame) cancelAnimationFrame(holdFrame);
+        holdFrame = 0;
+        lastFrameTime = 0;
+        if (commitTap && heldFor < 140) {
+          rotation = holdBaseRotation + direction * Math.PI / 12;
+          canvas.style.transitionDuration = reducedMotion.matches ? '0ms' : '240ms';
+          canvas.style.transform = `rotate(${rotation}rad)`;
+        }
+      }
+
+      function turnOnce(direction) {
+        canvas.style.transitionDuration = reducedMotion.matches ? '0ms' : '240ms';
+        rotation += direction * Math.PI / 12;
         canvas.style.transform = `rotate(${rotation}rad)`;
-        canvas.style.transitionDuration = reducedMotion.matches ? '0ms' : '';
-        document.querySelector('#pattern-name').textContent = names[step];
-        document.querySelector('#pattern-count').textContent = `${String(step + 1).padStart(2, '0')} / ${total}`;
-        document.querySelector('#caption').textContent = captions[step];
-        scheduleRender();
       }
 
       function openModal() {
@@ -292,17 +262,46 @@
         document.querySelector('#help').focus();
       }
 
-      document.querySelector('#previous').addEventListener('click', () => turn(-1));
-      document.querySelector('#next').addEventListener('click', () => turn(1));
+      for (const [id, direction] of [['previous', -1], ['next', 1]]) {
+        const button = document.querySelector(`#${id}`);
+        let suppressClick = false;
+        button.addEventListener('pointerdown', event => {
+          event.preventDefault();
+          startHold(direction);
+          if (button.setPointerCapture) button.setPointerCapture(event.pointerId);
+        });
+        button.addEventListener('pointerup', () => {
+          suppressClick = true;
+          stopHold();
+        });
+        button.addEventListener('pointercancel', () => {
+          suppressClick = false;
+          stopHold(false);
+        });
+        button.addEventListener('lostpointercapture', () => stopHold(false));
+        button.addEventListener('click', () => {
+          if (suppressClick) {
+            suppressClick = false;
+            return;
+          }
+          turnOnce(direction);
+        });
+      }
       document.querySelector('#help').addEventListener('click', openModal);
       document.querySelector('#start').addEventListener('click', closeModal);
       document.querySelector('#close-modal').addEventListener('click', closeModal);
       modal.addEventListener('click', event => { if (event.target === modal) closeModal(); });
       document.addEventListener('keydown', event => {
-        if (event.key === 'ArrowLeft') { event.preventDefault(); turn(-1); }
-        if (event.key === 'ArrowRight') { event.preventDefault(); turn(1); }
+        if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+          event.preventDefault();
+          if (!event.repeat) startHold(event.key === 'ArrowLeft' ? -1 : 1);
+        }
         if (event.key === 'Escape' && !modal.classList.contains('is-hidden')) closeModal();
       });
+      document.addEventListener('keyup', event => {
+        if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') stopHold();
+      });
+      window.addEventListener('blur', () => stopHold(false));
       window.addEventListener('resize', resize, { passive: true });
       resize();
     })();

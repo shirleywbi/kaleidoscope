@@ -1,10 +1,10 @@
 # Kaleidoscope
 
-A colourful, full-screen kaleidoscope that shifts into a new mirrored pattern with every turn.
+A full-screen rainbow mosaic kaleidoscope with a mirrored, recursively tiled pattern.
 
 ## Use it
 
-- Click the left/right controls or press the **← / →** arrow keys to turn the pattern.
+- Press and hold the left/right controls or **← / →** arrow keys to smoothly turn the pattern. A short press nudges it by one step.
 - Open the **?** button at any time to revisit the instructions.
 
 ## GitHub Pages
