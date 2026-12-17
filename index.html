@@ -88,7 +88,7 @@
   <div class="vignette" aria-hidden="true"></div>
   <header class="topbar">
     <button class="help-button" id="help" type="button" aria-label="Open instructions" title="How to use">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M9.7 9a2.4 2.4 0 1 1 4.1 1.7c-1.1 1.1-1.8 1.2-1.8 2.8M12 17h.01"></path></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M9.6 9a2.5 2.5 0 1 1 4.4 1.5c-1.2 1-2 1.6-2 3"></path><circle cx="12" cy="17" r="1.1" fill="currentColor" stroke="none"></circle></svg>
     </button>
   </header>
   <main>
@@ -157,32 +157,61 @@
         return [x - Math.sin(angle) * offset, y + Math.cos(angle) * offset];
       }
 
-      function drawTriangle(a, b, c, depth, radius) {
+      function drawTriangle(a, b, c, depth, radius, tileIndex) {
         if (depth > 0) {
           const ab = midpoint(a, b, radius);
           const bc = midpoint(b, c, radius);
           const ca = midpoint(c, a, radius);
-          drawTriangle(a, ab, ca, depth - 1, radius);
-          drawTriangle(ab, b, bc, depth - 1, radius);
-          drawTriangle(ca, bc, c, depth - 1, radius);
-          drawTriangle(ab, bc, ca, depth - 1, radius);
+          drawTriangle(a, ab, ca, depth - 1, radius, tileIndex * 4);
+          drawTriangle(ab, b, bc, depth - 1, radius, tileIndex * 4 + 1);
+          drawTriangle(ca, bc, c, depth - 1, radius, tileIndex * 4 + 2);
+          drawTriangle(ab, bc, ca, depth - 1, radius, tileIndex * 4 + 3);
           return;
         }
         const x = (a[0] + b[0] + c[0]) / 3;
         const y = (a[1] + b[1] + c[1]) / 3;
         const angle = Math.atan2(y, x) + Math.PI * 2;
         const distance = Math.hypot(x, y);
-        const hue = (angle * 57.3 + distance * .12 + rotation * 20) % 360;
-        const lightness = 32 + Math.min(distance / 180, 1) * 13;
+        const hue = (angle * 57.3 + distance * .12 + rotation * 34 + tileIndex * 11) % 360;
+        const cellRadius = Math.min(
+          Math.hypot(a[0] - x, a[1] - y),
+          Math.hypot(b[0] - x, b[1] - y),
+          Math.hypot(c[0] - x, c[1] - y)
+        ) * .82;
+        const shapePhase = ((rotation * 1.6 + tileIndex * .91) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+        const segment = Math.floor(shapePhase / (Math.PI * 2 / 3));
+        const blend = shapePhase / (Math.PI * 2 / 3) - segment;
+        const easedBlend = blend * blend * (3 - 2 * blend);
+        const seed = tileIndex * 2.399;
+        const points = 12;
+
         ctx.beginPath();
-        ctx.moveTo(a[0], a[1]);
-        ctx.lineTo(b[0], b[1]);
-        ctx.lineTo(c[0], c[1]);
+        for (let point = 0; point < points; point++) {
+          const theta = point * Math.PI * 2 / points + seed * .07;
+          const circleRadius = .87;
+          const rectangleRadius = .62 / Math.max(Math.abs(Math.cos(theta)), Math.abs(Math.sin(theta)));
+          const irregularRadius = .64 * (1 + .2 * Math.sin(theta * 3 + seed) + .1 * Math.cos(theta * 5 - seed));
+          const shapes = [circleRadius, rectangleRadius, irregularRadius];
+          const startRadius = shapes[segment];
+          const endRadius = shapes[(segment + 1) % shapes.length];
+          const r = cellRadius * (startRadius + (endRadius - startRadius) * easedBlend);
+          const px = x + Math.cos(theta) * r;
+          const py = y + Math.sin(theta) * r;
+          if (point === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
         ctx.closePath();
-        ctx.fillStyle = `hsl(${hue} 88% ${lightness}%)`;
+        const glass = ctx.createLinearGradient(x - cellRadius, y - cellRadius, x + cellRadius, y + cellRadius);
+        glass.addColorStop(0, `hsla(${hue}, 82%, 57%, .92)`);
+        glass.addColorStop(.48, `hsla(${hue + 36}, 76%, 38%, .88)`);
+        glass.addColorStop(1, `hsla(${hue + 72}, 82%, 24%, .94)`);
+        ctx.fillStyle = glass;
         ctx.fill();
-        ctx.strokeStyle = 'rgba(10, 7, 22, .82)';
-        ctx.lineWidth = 2;
+        ctx.strokeStyle = 'rgba(9, 7, 20, .92)';
+        ctx.lineWidth = Math.max(1.5, 2.5 / dpr);
+        ctx.stroke();
+        ctx.strokeStyle = `hsla(${hue + 165}, 85%, 78%, .34)`;
+        ctx.lineWidth = Math.max(.7, 1 / dpr);
         ctx.stroke();
       }
 
@@ -203,7 +232,8 @@
             [radius * Math.cos(-Math.PI / symmetry), radius * Math.sin(-Math.PI / symmetry)],
             [radius * Math.cos(Math.PI / symmetry), radius * Math.sin(Math.PI / symmetry)],
             3,
-            radius
+            radius,
+            i + 1
           );
           ctx.restore();
         }

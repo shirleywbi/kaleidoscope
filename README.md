@@ -1,6 +1,6 @@
 # Kaleidoscope
 
-A full-screen stained-glass kaleidoscope with a mirrored, recursively tiled rainbow mosaic.
+A full-screen stained-glass kaleidoscope with a mirrored rainbow mosaic whose glass panes morph between round, rectangular, and irregular shapes.
 
 ## Use it
 
