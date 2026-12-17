@@ -20,8 +20,8 @@
     html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
     body {
       background: radial-gradient(ellipse at 50% 48%,
-        hsl(calc(var(--background-hue) + 285deg) 72% 22%),
-        hsl(calc(var(--background-hue) + 315deg) 74% 12%) 46%,
+        hsl(calc(var(--background-hue) + 285deg) 78% 18%),
+        hsl(calc(var(--background-hue) + 315deg) 78% 10%) 46%,
         #100b22 100%);
       color: var(--ink);
     }
@@ -181,22 +181,22 @@
         ctx.save();
         ctx.scale(scale, scale);
         const gradient = ctx.createLinearGradient(0, -radius * .7, radius * .4, radius * .7);
-        gradient.addColorStop(0, color(hue + variation, 96, 78, .92));
-        gradient.addColorStop(.52, color(hue + variation + 28, 91, 61, .78));
-        gradient.addColorStop(1, color(hue + variation + 65, 92, 48, .82));
+        gradient.addColorStop(0, color(hue + variation, 96, 62, .84));
+        gradient.addColorStop(.52, color(hue + variation + 28, 94, 49, .76));
+        gradient.addColorStop(1, color(hue + variation + 65, 94, 36, .82));
         ctx.beginPath();
         ctx.moveTo(0, 0);
         ctx.bezierCurveTo(-radius * .16, -radius * .34, -radius * .22, -radius * .84, 0, -radius);
         ctx.bezierCurveTo(radius * .2, -radius * .78, radius * .18, -radius * .3, 0, 0);
         ctx.fillStyle = gradient;
         ctx.fill();
-        ctx.strokeStyle = color(hue + variation + 70, 100, 88, .68);
+        ctx.strokeStyle = color(hue + variation + 70, 95, 66, .62);
         ctx.lineWidth = Math.max(1, radius * .012);
         ctx.stroke();
         ctx.beginPath();
         ctx.moveTo(0, -radius * .08);
         ctx.quadraticCurveTo(radius * .05, -radius * .5, 0, -radius * .88);
-        ctx.strokeStyle = color(hue + variation + 100, 100, 91, .55);
+        ctx.strokeStyle = color(hue + variation + 100, 94, 70, .44);
         ctx.lineWidth = Math.max(1, radius * .008);
         ctx.stroke();
         ctx.restore();
@@ -220,15 +220,15 @@
           ctx.restore();
         }
         const center = ctx.createRadialGradient(0, 0, radius * .015, 0, 0, radius * .13);
-        center.addColorStop(0, '#fff8d5');
-        center.addColorStop(.18, color(hue + 55, 100, 84));
-        center.addColorStop(.62, color(hue + 8, 96, 61, .9));
-        center.addColorStop(1, color(hue + 310, 90, 45, .25));
+        center.addColorStop(0, color(hue + 55, 96, 62));
+        center.addColorStop(.18, color(hue + 155, 94, 48));
+        center.addColorStop(.62, color(hue + 8, 96, 39, .92));
+        center.addColorStop(1, color(hue + 310, 92, 28, .42));
         ctx.beginPath();
         ctx.arc(0, 0, radius * .13, 0, Math.PI * 2);
         ctx.fillStyle = center;
         ctx.fill();
-        ctx.strokeStyle = 'rgba(255,255,255,.72)';
+        ctx.strokeStyle = color(hue + 185, 90, 65, .72);
         ctx.lineWidth = Math.max(1, radius * .009);
         ctx.stroke();
         for (let i = 0; i < 6; i++) {
@@ -236,7 +236,7 @@
           ctx.rotate(i * Math.PI / 3);
           ctx.beginPath();
           ctx.arc(radius * .19, 0, radius * .016, 0, Math.PI * 2);
-          ctx.fillStyle = color(hue + i * 41, 100, 83, .95);
+          ctx.fillStyle = color(hue + i * 60, 96, 61, .88);
           ctx.fill();
           ctx.restore();
         }
@@ -251,7 +251,7 @@
         document.documentElement.style.setProperty('--background-hue', `${hue}deg`);
         ctx.save();
         ctx.translate(width / 2, height / 2);
-        ctx.globalCompositeOperation = 'screen';
+        ctx.globalCompositeOperation = 'source-over';
         for (let i = 0; i < symmetry; i++) {
           ctx.save();
           ctx.rotate(i * Math.PI * 2 / symmetry);
