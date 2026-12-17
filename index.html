@@ -138,7 +138,9 @@
   <script>
     (() => {
       const canvas = document.querySelector('#art');
-      const ctx = canvas.getContext('2d');
+      let ctx = canvas.getContext('2d');
+      const patternCanvas = document.createElement('canvas');
+      const patternCtx = patternCanvas.getContext('2d');
       const modal = document.querySelector('#instructions');
       const names = ['Petal dreams', 'Candy cosmos', 'Electric bloom', 'Golden hour', 'Blue reverie', 'Wildflower', 'Velvet orbit', 'Solar flare', 'Moon garden', 'Prism tide', 'Secret garden', 'Afterglow'];
       const captions = ['Turn a little. See a lot.', 'A little magic in every direction.', 'Colour has a way of finding you.', 'Stay awhile in the in-between.', 'Let the light take the long way home.', 'Every angle, a new beginning.', 'A softer kind of wonderful.', 'Small shifts. Infinite worlds.', 'Find your own bright side.', 'Somewhere between dream and daylight.', 'Look closer. There is always more.', 'Keep turning toward the light.'];
@@ -151,6 +153,7 @@
       let height = 0;
       let dpr = 1;
       let animationFrame = 0;
+      let patternDirty = true;
       const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
       const hueFor = index => (index * 31 + 16) % 360;
       const color = (hue, sat = 90, light = 65, alpha = 1) => `hsla(${hue}, ${sat}%, ${light}%, ${alpha})`;
@@ -161,8 +164,11 @@
         height = window.innerHeight;
         canvas.width = Math.round(width * dpr);
         canvas.height = Math.round(height * dpr);
+        patternCanvas.width = canvas.width;
+        patternCanvas.height = canvas.height;
         canvas.style.width = `${width}px`;
         canvas.style.height = `${height}px`;
+        patternDirty = true;
         render();
       }
 
@@ -198,7 +204,7 @@
           const count = petalCount + ring * 2;
           const length = radius * (.31 - ring * .047);
           ctx.save();
-          ctx.rotate((ring % 2 ? 1 : -1) * rotation * .08 + variant * .17);
+          ctx.rotate(variant * .17);
           for (let i = 0; i < count; i++) {
             ctx.save();
             ctx.rotate(i * Math.PI * 2 / count);
@@ -222,7 +228,7 @@
         ctx.stroke();
         for (let i = 0; i < 8; i++) {
           ctx.save();
-          ctx.rotate(i * Math.PI / 4 + rotation * .18);
+          ctx.rotate(i * Math.PI / 4);
           ctx.beginPath();
           ctx.arc(radius * .19, 0, radius * .016, 0, Math.PI * 2);
           ctx.fillStyle = color(hue + i * 41, 100, 83, .95);
@@ -233,8 +239,32 @@
         }
       }
 
+      function rebuildPattern() {
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, width, height);
+        ctx.save();
+        ctx.translate(width / 2, height / 2);
+        ctx.globalCompositeOperation = 'screen';
+        const hue = hueFor(step);
+        const radius = Math.hypot(width, height) * .64;
+        for (let i = 0; i < symmetry; i++) {
+          ctx.save();
+          ctx.rotate(i * Math.PI * 2 / symmetry);
+          if (i % 2) ctx.scale(1, -1);
+          drawMotif(radius, hue, step + i);
+          ctx.restore();
+        }
+        ctx.restore();
+        patternDirty = false;
+      }
+
       function render() {
         if (!width || !height) return;
+        if (patternDirty) {
+          ctx = patternCtx;
+          rebuildPattern();
+          ctx = canvas.getContext('2d');
+        }
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         const hue = hueFor(step);
         const radius = Math.hypot(width, height) * .64;
@@ -248,16 +278,8 @@
         ctx.save();
         ctx.translate(width / 2, height / 2);
         ctx.rotate(rotation);
-        ctx.globalCompositeOperation = 'screen';
-        for (let i = 0; i < symmetry; i++) {
-          ctx.save();
-          ctx.rotate(i * Math.PI * 2 / symmetry);
-          if (i % 2) ctx.scale(1, -1);
-          drawMotif(radius, hue, step + i);
-          ctx.restore();
-        }
+        ctx.drawImage(patternCanvas, -width / 2, -height / 2, width, height);
         ctx.restore();
-        ctx.globalCompositeOperation = 'source-over';
         const glow = ctx.createRadialGradient(width / 2, height / 2, radius * .04, width / 2, height / 2, radius * .7);
         glow.addColorStop(0, color(hue + 35, 100, 76, .13));
         glow.addColorStop(.5, color(hue + 200, 100, 62, .035));
@@ -281,6 +303,7 @@
 
       function turn(direction) {
         step = (step + direction + total) % total;
+        patternDirty = true;
         targetRotation += direction * Math.PI / 12;
         document.querySelector('#pattern-name').textContent = names[step];
         document.querySelector('#pattern-count').textContent = `${String(step + 1).padStart(2, '0')} / ${total}`;
