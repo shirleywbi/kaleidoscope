@@ -42,7 +42,7 @@
     }
     .help-button:hover, .nav-button:hover { background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.4); transform: translateY(-2px); }
     .help-button { pointer-events: auto; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; }
-    .help-button svg { width: 18px; height: 18px; }
+    .help-button svg { width: 20px; height: 20px; overflow: visible; }
     .controls {
       position: fixed; left: 50%; bottom: clamp(22px, 4vh, 42px); transform: translateX(-50%); display: flex; align-items: center; gap: 12px;
       padding: 10px 12px; border: 1px solid var(--line); border-radius: 999px; background: rgba(23, 15, 41, .5);
@@ -88,7 +88,7 @@
   <div class="vignette" aria-hidden="true"></div>
   <header class="topbar">
     <button class="help-button" id="help" type="button" aria-label="Open instructions" title="How to use">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M9.6 9a2.5 2.5 0 1 1 4.4 1.5c-1.2 1-2 1.6-2 3"></path><circle cx="12" cy="17" r="1.1" fill="currentColor" stroke="none"></circle></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M9.6 9a2.5 2.5 0 1 1 4.4 1.5c-1.2 1-2 1.6-2 3"></path><circle cx="12" cy="17" r="1.7" fill="currentColor" stroke="none"></circle></svg>
     </button>
   </header>
   <main>
@@ -178,20 +178,25 @@
           Math.hypot(b[0] - x, b[1] - y),
           Math.hypot(c[0] - x, c[1] - y)
         ) * .82;
-        const shapePhase = ((rotation * 1.6 + tileIndex * .91) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
-        const segment = Math.floor(shapePhase / (Math.PI * 2 / 3));
-        const blend = shapePhase / (Math.PI * 2 / 3) - segment;
+        const shapePhase = ((rotation * 1.2 + tileIndex * .91) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+        const shapeCount = 4;
+        const segment = Math.floor(shapePhase / (Math.PI * 2 / shapeCount));
+        const blend = shapePhase / (Math.PI * 2 / shapeCount) - segment;
         const easedBlend = blend * blend * (3 - 2 * blend);
         const seed = tileIndex * 2.399;
-        const points = 12;
+        const points = 24;
+        const rectangleAngle = seed * .17;
 
         ctx.beginPath();
         for (let point = 0; point < points; point++) {
-          const theta = point * Math.PI * 2 / points + seed * .07;
-          const circleRadius = .87;
-          const rectangleRadius = .62 / Math.max(Math.abs(Math.cos(theta)), Math.abs(Math.sin(theta)));
-          const irregularRadius = .64 * (1 + .2 * Math.sin(theta * 3 + seed) + .1 * Math.cos(theta * 5 - seed));
-          const shapes = [circleRadius, rectangleRadius, irregularRadius];
+          const theta = point * Math.PI * 2 / points;
+          const rectangleTheta = theta - rectangleAngle;
+          const ellipseTheta = theta - rectangleAngle * .6;
+          const circleRadius = .96;
+          const rectangleRadius = .67 / Math.max(Math.abs(Math.cos(rectangleTheta)), Math.abs(Math.sin(rectangleTheta)));
+          const irregularRadius = Math.min(.95, .72 * (1 + .3 * Math.sin(theta * 3 + seed) + .17 * Math.cos(theta * 5 - seed)));
+          const ellipseRadius = .94 / Math.sqrt(Math.cos(ellipseTheta) ** 2 + Math.sin(ellipseTheta) ** 2 / .48);
+          const shapes = [circleRadius, rectangleRadius, irregularRadius, ellipseRadius];
           const startRadius = shapes[segment];
           const endRadius = shapes[(segment + 1) % shapes.length];
           const r = cellRadius * (startRadius + (endRadius - startRadius) * easedBlend);
@@ -202,16 +207,17 @@
         }
         ctx.closePath();
         const glass = ctx.createLinearGradient(x - cellRadius, y - cellRadius, x + cellRadius, y + cellRadius);
-        glass.addColorStop(0, `hsla(${hue}, 82%, 57%, .92)`);
-        glass.addColorStop(.48, `hsla(${hue + 36}, 76%, 38%, .88)`);
-        glass.addColorStop(1, `hsla(${hue + 72}, 82%, 24%, .94)`);
+        glass.addColorStop(0, `hsla(${hue}, 78%, 52%, .94)`);
+        glass.addColorStop(.34, `hsla(${hue + 18}, 74%, 39%, .92)`);
+        glass.addColorStop(.72, `hsla(${hue + 42}, 79%, 31%, .96)`);
+        glass.addColorStop(1, `hsla(${hue + 62}, 78%, 24%, .98)`);
         ctx.fillStyle = glass;
         ctx.fill();
-        ctx.strokeStyle = 'rgba(9, 7, 20, .92)';
-        ctx.lineWidth = Math.max(1.5, 2.5 / dpr);
+        ctx.strokeStyle = 'rgba(8, 6, 18, .96)';
+        ctx.lineWidth = Math.max(2, 3 / dpr);
         ctx.stroke();
-        ctx.strokeStyle = `hsla(${hue + 165}, 85%, 78%, .34)`;
-        ctx.lineWidth = Math.max(.7, 1 / dpr);
+        ctx.strokeStyle = `hsla(${hue + 150}, 76%, 82%, .22)`;
+        ctx.lineWidth = Math.max(.7, .9 / dpr);
         ctx.stroke();
       }
 
