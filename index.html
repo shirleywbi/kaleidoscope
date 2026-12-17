@@ -14,12 +14,23 @@
       --muted: rgba(255, 250, 245, .67);
       --glass: rgba(26, 18, 45, .46);
       --line: rgba(255, 255, 255, .18);
+      --background-hue: 16deg;
     }
     * { box-sizing: border-box; }
     html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
-    body { background: #100b22; color: var(--ink); }
+    body {
+      background: radial-gradient(ellipse at 50% 48%,
+        hsl(calc(var(--background-hue) + 285deg) 72% 22%),
+        hsl(calc(var(--background-hue) + 315deg) 74% 12%) 46%,
+        #100b22 100%);
+      color: var(--ink);
+    }
     button { font: inherit; color: inherit; }
-    #art { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+    #art {
+      position: fixed; inset: 0; width: 100%; height: 100%; display: block;
+      transform: rotate(0deg); transform-origin: center; transition: transform 420ms cubic-bezier(.2,.7,.2,1);
+      will-change: transform;
+    }
     .vignette {
       position: fixed; inset: 0; pointer-events: none;
       background: radial-gradient(ellipse at center, transparent 38%, rgba(12, 8, 24, .12) 72%, rgba(12, 8, 24, .63) 120%);
@@ -138,38 +149,32 @@
   <script>
     (() => {
       const canvas = document.querySelector('#art');
-      let ctx = canvas.getContext('2d');
-      const patternCanvas = document.createElement('canvas');
-      const patternCtx = patternCanvas.getContext('2d');
+      const ctx = canvas.getContext('2d', { alpha: true });
       const modal = document.querySelector('#instructions');
       const names = ['Petal dreams', 'Candy cosmos', 'Electric bloom', 'Golden hour', 'Blue reverie', 'Wildflower', 'Velvet orbit', 'Solar flare', 'Moon garden', 'Prism tide', 'Secret garden', 'Afterglow'];
       const captions = ['Turn a little. See a lot.', 'A little magic in every direction.', 'Colour has a way of finding you.', 'Stay awhile in the in-between.', 'Let the light take the long way home.', 'Every angle, a new beginning.', 'A softer kind of wonderful.', 'Small shifts. Infinite worlds.', 'Find your own bright side.', 'Somewhere between dream and daylight.', 'Look closer. There is always more.', 'Keep turning toward the light.'];
       const total = names.length;
-      const symmetry = 12;
+      const symmetry = 8;
       let step = 0;
       let rotation = 0;
       let targetRotation = 0;
       let width = 0;
       let height = 0;
       let dpr = 1;
-      let animationFrame = 0;
-      let patternDirty = true;
+      let renderFrame = 0;
       const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
       const hueFor = index => (index * 31 + 16) % 360;
       const color = (hue, sat = 90, light = 65, alpha = 1) => `hsla(${hue}, ${sat}%, ${light}%, ${alpha})`;
 
       function resize() {
-        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        dpr = Math.min(window.devicePixelRatio || 1, 1.25);
         width = window.innerWidth;
         height = window.innerHeight;
         canvas.width = Math.round(width * dpr);
         canvas.height = Math.round(height * dpr);
-        patternCanvas.width = canvas.width;
-        patternCanvas.height = canvas.height;
         canvas.style.width = `${width}px`;
         canvas.style.height = `${height}px`;
-        patternDirty = true;
-        render();
+        scheduleRender();
       }
 
       function petal(radius, hue, variation, scale = 1) {
@@ -198,11 +203,11 @@
       }
 
       function drawMotif(radius, hue, variant) {
-        const petalCount = 5 + variant % 4;
-        const orbit = radius * (.15 + (variant % 3) * .035);
-        for (let ring = 0; ring < 3; ring++) {
+        const petalCount = 4 + variant % 3;
+        const orbit = radius * (.17 + (variant % 2) * .04);
+        for (let ring = 0; ring < 2; ring++) {
           const count = petalCount + ring * 2;
-          const length = radius * (.31 - ring * .047);
+          const length = radius * (.34 - ring * .09);
           ctx.save();
           ctx.rotate(variant * .17);
           for (let i = 0; i < count; i++) {
@@ -226,27 +231,27 @@
         ctx.strokeStyle = 'rgba(255,255,255,.72)';
         ctx.lineWidth = Math.max(1, radius * .009);
         ctx.stroke();
-        for (let i = 0; i < 8; i++) {
+        for (let i = 0; i < 6; i++) {
           ctx.save();
-          ctx.rotate(i * Math.PI / 4);
+          ctx.rotate(i * Math.PI / 3);
           ctx.beginPath();
           ctx.arc(radius * .19, 0, radius * .016, 0, Math.PI * 2);
           ctx.fillStyle = color(hue + i * 41, 100, 83, .95);
-          ctx.shadowColor = color(hue + i * 41, 100, 70, .8);
-          ctx.shadowBlur = radius * .035;
           ctx.fill();
           ctx.restore();
         }
       }
 
-      function rebuildPattern() {
+      function render() {
+        if (!width || !height) return;
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const hue = hueFor(step);
+        const radius = Math.hypot(width, height) * .64;
         ctx.clearRect(0, 0, width, height);
+        document.documentElement.style.setProperty('--background-hue', `${hue}deg`);
         ctx.save();
         ctx.translate(width / 2, height / 2);
         ctx.globalCompositeOperation = 'screen';
-        const hue = hueFor(step);
-        const radius = Math.hypot(width, height) * .64;
         for (let i = 0; i < symmetry; i++) {
           ctx.save();
           ctx.rotate(i * Math.PI * 2 / symmetry);
@@ -255,65 +260,27 @@
           ctx.restore();
         }
         ctx.restore();
-        patternDirty = false;
+        ctx.globalCompositeOperation = 'source-over';
       }
 
-      function render() {
-        if (!width || !height) return;
-        if (patternDirty) {
-          ctx = patternCtx;
-          rebuildPattern();
-          ctx = canvas.getContext('2d');
-        }
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        const hue = hueFor(step);
-        const radius = Math.hypot(width, height) * .64;
-        ctx.clearRect(0, 0, width, height);
-        const backdrop = ctx.createRadialGradient(width * .5, height * .48, 0, width * .5, height * .48, Math.max(width, height) * .78);
-        backdrop.addColorStop(0, color(hue + 285, 72, 22));
-        backdrop.addColorStop(.46, color(hue + 315, 74, 12));
-        backdrop.addColorStop(1, '#100b22');
-        ctx.fillStyle = backdrop;
-        ctx.fillRect(0, 0, width, height);
-        ctx.save();
-        ctx.translate(width / 2, height / 2);
-        ctx.rotate(rotation);
-        ctx.drawImage(patternCanvas, -width / 2, -height / 2, width, height);
-        ctx.restore();
-        const glow = ctx.createRadialGradient(width / 2, height / 2, radius * .04, width / 2, height / 2, radius * .7);
-        glow.addColorStop(0, color(hue + 35, 100, 76, .13));
-        glow.addColorStop(.5, color(hue + 200, 100, 62, .035));
-        glow.addColorStop(1, 'transparent');
-        ctx.fillStyle = glow;
-        ctx.fillRect(0, 0, width, height);
-      }
-
-      function animate() {
-        const difference = targetRotation - rotation;
-        if (Math.abs(difference) < .001) {
-          rotation = targetRotation;
+      function scheduleRender() {
+        if (renderFrame) return;
+        renderFrame = requestAnimationFrame(() => {
+          renderFrame = 0;
           render();
-          animationFrame = 0;
-          return;
-        }
-        rotation += difference * .14;
-        render();
-        animationFrame = requestAnimationFrame(animate);
+        });
       }
 
       function turn(direction) {
         step = (step + direction + total) % total;
-        patternDirty = true;
         targetRotation += direction * Math.PI / 12;
+        rotation = targetRotation;
+        canvas.style.transform = `rotate(${rotation}rad)`;
+        canvas.style.transitionDuration = reducedMotion.matches ? '0ms' : '';
         document.querySelector('#pattern-name').textContent = names[step];
         document.querySelector('#pattern-count').textContent = `${String(step + 1).padStart(2, '0')} / ${total}`;
         document.querySelector('#caption').textContent = captions[step];
-        if (reducedMotion.matches) {
-          rotation = targetRotation;
-          render();
-        } else if (!animationFrame) {
-          animationFrame = requestAnimationFrame(animate);
-        }
+        scheduleRender();
       }
 
       function openModal() {
