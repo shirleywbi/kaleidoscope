@@ -1,6 +1,6 @@
 # Kaleidoscope
 
-A full-screen stained-glass kaleidoscope with a mirrored rainbow mosaic whose glass panes morph between round, rectangular, and irregular shapes.
+A full-screen 90s-toy-inspired kaleidoscope with layered rainbow glass, changing pane sizes and colours, and a radial mosaic that shifts as the wheel turns.
 
 ## Use it
 
