@@ -1,6 +1,6 @@
 # Kaleidoscope
 
-A full-screen 90s-toy-inspired kaleidoscope with layered rainbow glass, changing pane sizes and colours, and a radial mosaic that shifts as the wheel turns.
+A full-screen 90s-toy-inspired kaleidoscope with a continuous tessellation of shifting geometric rainbow-glass shards. The design has no concentric rings or center medallion.
 
 ## Use it
 
