@@ -261,11 +261,11 @@
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.clearRect(0, 0, width, height);
         const side = Math.hypot(width, height);
-        const radius = side * .76;
+        const radius = side * .58;
         ctx.fillStyle = '#100b22';
         ctx.fillRect(0, 0, side, side);
         ctx.save();
-        ctx.translate(side / 2 + side * .023, side / 2 - side * .017);
+        ctx.translate(side / 2, side / 2);
         const wedgeAngle = Math.PI / symmetry;
         for (let i = 0; i < sectorCount; i++) {
           ctx.save();
