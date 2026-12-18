@@ -1,6 +1,6 @@
 # Kaleidoscope
 
-A full-screen 90s-toy-inspired kaleidoscope with a continuous tessellation of shifting geometric rainbow-glass shards. The design has no concentric rings or center medallion.
+A full-screen 90s-toy-inspired kaleidoscope built from a geometric asymmetric wedge reflected across 12 mirror axes. Its 24 alternating, parity-flipped slices make one continuous rainbow-glass tessellation, with a subtle optical falloff and no concentric rings or center medallion.
 
 ## Use it
 
