@@ -159,137 +159,93 @@
 
       const sourceSeed = 1 + Math.floor(random(patternSeed) * 100000);
 
-      const mineralPalette = [164, 176, 18, 31, 192, 83];
-      const sourceElements = [];
-
-      function scatterTier(count, tier, minSize, maxSize, types) {
-        for (let index = 0; index < count; index++) {
-          const seed = sourceSeed + sourceElements.length * 101 + index * 17;
-          const radialPosition = Math.sqrt(random(seed + 1)) * .96;
-          const angle = (random(seed + 2) - .5) * Math.PI / symmetry * .92;
-          sourceElements.push({
-            x: Math.cos(angle) * radialPosition,
-            y: Math.sin(angle) * radialPosition,
-            size: minSize + random(seed + 3) * (maxSize - minSize),
-            type: types[Math.floor(random(seed + 4) * types.length)],
-            hue: mineralPalette[Math.floor(random(seed + 5) * mineralPalette.length)],
-            opacity: .3 + random(seed + 6) * .5,
-            angle: random(seed + 7) * Math.PI * 2,
-            speed: .12 + random(seed + 8) * (tier === 'micro' ? .9 : .42),
-            phase: random(seed + 9) * Math.PI * 2,
-            seed,
-            tier
-          });
-        }
+      function midpoint(a, b, radius) {
+        const x = (a[0] + b[0]) / 2;
+        const y = (a[1] + b[1]) / 2;
+        const distance = Math.hypot(x, y);
+        const angle = Math.atan2(y, x);
+        const seam = Math.sin(angle * symmetry * 2);
+        const ripple = Math.sin(distance / radius * 7 + rotation * 3.2);
+        const offset = radius * .075 * seam * ripple * distance / radius;
+        return [x - Math.sin(angle) * offset, y + Math.cos(angle) * offset];
       }
 
-      scatterTier(3, 'macro', .12, .18, ['crystal', 'leaf', 'ribbon']);
-      scatterTier(12, 'meso', .04, .095, ['crystal', 'leaf', 'ribbon', 'shard']);
-      scatterTier(44, 'micro', .005, .03, ['grain', 'fracture', 'fleck']);
-
-      function drawElement(element, radius) {
-        const time = rotation * element.speed + element.phase;
-        const pulse = element.tier === 'meso' ? .96 + .04 * Math.sin(time * .7) : 1;
-        const size = element.size * pulse * radius;
-        const drift = element.tier === 'micro' ? .006 : .025;
-        const x = (element.x + Math.sin(time) * drift) * radius;
-        const y = (element.y + Math.cos(time * .83) * drift) * radius;
-        const hue = (element.hue + rotation * 5 + 360) % 360;
-        const light = element.tier === 'macro' ? 52 : 44;
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.rotate(element.angle + time * .24);
-        ctx.scale(size, size);
-        ctx.globalAlpha = element.opacity;
-        ctx.globalCompositeOperation = element.tier === 'macro' ? 'screen' : element.tier === 'micro' ? 'lighter' : 'overlay';
-        ctx.lineWidth = element.tier === 'micro' ? .035 : .018;
-        ctx.strokeStyle = `hsla(${hue + 155}, 90%, 78%, .8)`;
-        ctx.fillStyle = `hsla(${hue}, 88%, ${light}%, .88)`;
-
-        if (element.type === 'leaf') {
-          ctx.beginPath();
-          ctx.moveTo(0, -.5);
-          ctx.bezierCurveTo(.42, -.35, .43, .28, 0, .5);
-          ctx.bezierCurveTo(-.4, .25, -.38, -.32, 0, -.5);
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-          ctx.beginPath();
-          ctx.moveTo(0, -.42);
-          ctx.quadraticCurveTo(.03, 0, 0, .42);
-          ctx.moveTo(0, -.12);
-          ctx.lineTo(.22, -.24);
-          ctx.moveTo(0, .08);
-          ctx.lineTo(-.2, -.04);
-          ctx.stroke();
-        } else if (element.type === 'ribbon') {
-          ctx.beginPath();
-          ctx.moveTo(-.5, -.18);
-          ctx.bezierCurveTo(-.2, -.48, .15, .4, .5, .08);
-          ctx.lineTo(.5, .22);
-          ctx.bezierCurveTo(.12, .53, -.18, -.32, -.5, -.02);
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-          ctx.globalAlpha *= .7;
-          ctx.beginPath();
-          ctx.moveTo(-.46, -.1);
-          ctx.bezierCurveTo(-.15, -.4, .18, .45, .46, .14);
-          ctx.stroke();
-        } else if (element.type === 'grain' || element.type === 'fleck') {
-          const dots = element.type === 'grain' ? 7 : 3;
-          for (let dot = 0; dot < dots; dot++) {
-            const dx = (random(element.seed + dot * 11) - .5) * .9;
-            const dy = (random(element.seed + dot * 19) - .5) * .9;
-            const dotRadius = element.type === 'grain' ? .025 + random(element.seed + dot * 23) * .035 : .06;
-            ctx.globalAlpha = element.opacity * (.55 + random(element.seed + dot * 29) * .45);
-            ctx.beginPath();
-            ctx.arc(dx, dy, dotRadius, 0, Math.PI * 2);
-            ctx.fill();
-          }
-        } else if (element.type === 'fracture') {
-          ctx.beginPath();
-          ctx.moveTo(-.5, .25);
-          ctx.lineTo(-.18, -.1);
-          ctx.lineTo(.02, .08);
-          ctx.lineTo(.26, -.4);
-          ctx.lineTo(.5, -.18);
-          ctx.stroke();
-          ctx.beginPath();
-          ctx.moveTo(.02, .08);
-          ctx.lineTo(.2, .4);
-          ctx.stroke();
-        } else {
-          const sides = element.type === 'crystal' ? 6 : 4 + Math.floor(random(element.seed + 31) * 3);
-          ctx.beginPath();
-          for (let point = 0; point < sides; point++) {
-            const angle = point * Math.PI * 2 / sides;
-            const vertex = .38 + random(element.seed + point * 7) * .12;
-            const px = Math.cos(angle) * vertex;
-            const py = Math.sin(angle) * vertex;
-            if (point === 0) ctx.moveTo(px, py);
-            else ctx.lineTo(px, py);
-          }
-          ctx.closePath();
-          const glass = ctx.createLinearGradient(-.5, -.5, .5, .5);
-          glass.addColorStop(0, `hsla(${hue + 18}, 90%, ${light + 20}%, .85)`);
-          glass.addColorStop(.55, `hsla(${hue}, 92%, ${light}%, .58)`);
-          glass.addColorStop(1, `hsla(${hue + 34}, 84%, ${light - 18}%, .8)`);
-          ctx.fillStyle = glass;
-          ctx.fill();
-          ctx.stroke();
-          if (element.type === 'crystal') {
-            ctx.globalAlpha *= .62;
-            ctx.beginPath();
-            ctx.moveTo(0, 0);
-            ctx.lineTo(-.08, -.42);
-            ctx.lineTo(.38, -.08);
-            ctx.closePath();
-            ctx.fillStyle = `hsla(${hue + 160}, 90%, 72%, .8)`;
-            ctx.fill();
-          }
+      function drawShard(a, b, c, depth, radius, seed) {
+        if (depth > 0 && (depth > 1 || random(seed + depth * 31) > .84)) {
+          const ab = midpoint(a, b, radius);
+          const bc = midpoint(b, c, radius);
+          const ca = midpoint(c, a, radius);
+          drawShard(a, ab, ca, depth - 1, radius, seed * 4);
+          drawShard(ab, b, bc, depth - 1, radius, seed * 4 + 1);
+          drawShard(ca, bc, c, depth - 1, radius, seed * 4 + 2);
+          drawShard(ab, bc, ca, depth - 1, radius, seed * 4 + 3);
+          return;
         }
-        ctx.restore();
+
+        const x = (a[0] + b[0] + c[0]) / 3;
+        const y = (a[1] + b[1] + c[1]) / 3;
+        const radialDepth = Math.min(Math.hypot(x, y) / radius, 1);
+        const mineralPalette = [164, 176, 18, 31, 192, 83];
+        const hue = (mineralPalette[Math.floor(random(seed + 7) * mineralPalette.length)] + rotation * 12 + random(seed + 9) * 22) % 360;
+        const light = 26 + random(seed + 11) * 24 - radialDepth * 7;
+        ctx.beginPath();
+        ctx.moveTo(a[0], a[1]);
+        ctx.lineTo(b[0], b[1]);
+        ctx.lineTo(c[0], c[1]);
+        ctx.closePath();
+        const glass = ctx.createLinearGradient(x - radius * .1, y - radius * .1, x + radius * .1, y + radius * .1);
+        glass.addColorStop(0, `hsla(${hue + 10}, 84%, ${light + 18}%, .98)`);
+        glass.addColorStop(.5, `hsla(${hue}, 88%, ${light}%, .99)`);
+        glass.addColorStop(1, `hsla(${hue + 28}, 78%, ${light - 12}%, .99)`);
+        ctx.fillStyle = glass;
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(13, 9, 25, .16)';
+        ctx.lineWidth = Math.max(.45, .65 / dpr);
+        ctx.stroke();
+
+        const area = Math.abs(
+          a[0] * (b[1] - c[1]) + b[0] * (c[1] - a[1]) + c[0] * (a[1] - b[1])
+        ) / 2;
+        const perimeter = Math.hypot(a[0] - b[0], a[1] - b[1])
+          + Math.hypot(b[0] - c[0], b[1] - c[1])
+          + Math.hypot(c[0] - a[0], c[1] - a[1]);
+        const shapePhase = (rotation * .62 + random(seed + 23) * Math.PI * 2 + Math.PI * 2) % (Math.PI * 2);
+        const shapeType = Math.floor(shapePhase / (Math.PI / 2));
+        const shapePulse = .92 + .28 * Math.sin(rotation * (.7 + random(seed + 41) * .35) + seed * 2.7);
+        const paneRadius = 2 * area / perimeter * (.94 + random(seed + 19) * .48) * shapePulse * .85;
+        const sides = [3, 4, 5, 6][shapeType];
+        const shapeRotation = random(seed + 29) * Math.PI * 2 + rotation * (.12 + random(seed + 47) * .4);
+        const panePoints = [];
+        ctx.beginPath();
+        for (let point = 0; point < sides; point++) {
+          const angle = shapeRotation + point * Math.PI * 2 / sides;
+          const radiusVariation = .68
+            + random(seed * 13 + point * 7) * .62
+            + .22 * Math.sin(rotation * 1.3 + seed + point * 2.1);
+          const px = x + Math.cos(angle) * paneRadius * radiusVariation;
+          const py = y + Math.sin(angle) * paneRadius * radiusVariation;
+          panePoints.push([px, py]);
+          if (point === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        const facet = ctx.createLinearGradient(x - paneRadius, y - paneRadius, x + paneRadius, y + paneRadius);
+        facet.addColorStop(0, `hsla(${hue + shapeType * 37 + 22}, 90%, ${light + 28}%, ${.48 + random(seed + 57) * .42})`);
+        facet.addColorStop(.58, `hsla(${hue + shapeType * 37}, 88%, ${light + 12}%, ${.55 + random(seed + 61) * .4})`);
+        facet.addColorStop(1, `hsla(${hue + shapeType * 37 - 18}, 84%, ${light - 2}%, ${.6 + random(seed + 67) * .38})`);
+        ctx.fillStyle = facet;
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(15, 10, 28, .24)';
+        ctx.lineWidth = Math.max(.5, .7 / dpr);
+        ctx.stroke();
+
+        ctx.strokeStyle = `hsla(${hue + 150}, 90%, 86%, .38)`;
+        ctx.lineWidth = Math.max(.65, .9 / dpr);
+        ctx.beginPath();
+        ctx.moveTo(panePoints[0][0], panePoints[0][1]);
+        ctx.lineTo(panePoints[1][0], panePoints[1][1]);
+        if (sides > 4) ctx.lineTo(panePoints[2][0], panePoints[2][1]);
+        ctx.stroke();
       }
 
       function render() {
@@ -303,18 +259,18 @@
         ctx.save();
         ctx.translate(side / 2 + side * .023, side / 2 - side * .017);
         const wedgeAngle = Math.PI / symmetry;
-        const wedgeRadius = radius * 1.35;
         for (let i = 0; i < sectorCount; i++) {
           ctx.save();
           ctx.rotate(i * wedgeAngle);
           if (i % 2) ctx.scale(1, -1);
-          ctx.beginPath();
-          ctx.moveTo(0, 0);
-          ctx.lineTo(wedgeRadius * Math.cos(-wedgeAngle / 2), wedgeRadius * Math.sin(-wedgeAngle / 2));
-          ctx.lineTo(wedgeRadius * Math.cos(wedgeAngle / 2), wedgeRadius * Math.sin(wedgeAngle / 2));
-          ctx.closePath();
-          ctx.clip();
-          for (const element of sourceElements) drawElement(element, radius);
+          drawShard(
+            [0, 0],
+            [radius * Math.cos(-wedgeAngle / 2), radius * Math.sin(-wedgeAngle / 2)],
+            [radius * Math.cos(wedgeAngle / 2), radius * Math.sin(wedgeAngle / 2)],
+            3,
+            radius,
+            sourceSeed
+          );
           ctx.restore();
         }
         ctx.restore();
