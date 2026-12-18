@@ -1,6 +1,6 @@
 # Kaleidoscope
 
-A full-screen 90s-toy-inspired kaleidoscope built from a randomly seeded, asymmetric wedge reflected across seven mirror axes. Its 14 alternating, parity-flipped slices form a subdivided mineral-glass mosaic of irregular triangular shards and changing geometric facets, with no concentric rings or center medallion.
+A full-screen 90s-toy-inspired kaleidoscope built from a randomly seeded, asymmetric wedge reflected across seven mirror axes. Its 14 alternating, parity-flipped slices form a mineral-glass mosaic of irregular triangular shards with two translucent, overlapping facets per shard that shift and warp as the wheel turns. No concentric rings or center medallion.
 
 ## Use it
 
