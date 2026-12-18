@@ -1,6 +1,6 @@
 # Kaleidoscope
 
-A full-screen optical kaleidoscope built from a freshly seeded stained-glass collage reflected through 8, 10, 12, or 14 alternating mirror wedges. Jewel-toned panes, dark lead came, and a warm amber-to-teal backlight form a crisp full-screen mosaic. The image stays still until a turn control or arrow key generates a new arrangement.
+A full-screen optical kaleidoscope built from a freshly seeded glass collage reflected through 8, 10, 12, or 14 alternating mirror wedges. Refractive jewel-toned beads catch pearl-gold highlights against a deep twilight indigo chamber. The image stays still until a turn control or arrow key generates a new arrangement.
 
 ## Use it
 

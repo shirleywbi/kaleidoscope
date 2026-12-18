@@ -169,16 +169,19 @@
         const sourceContext = source.getContext('2d');
         sourceContext.scale(sourceDpr, sourceDpr);
 
-        const diffuser = sourceContext.createRadialGradient(size / 2, size / 2, size * .015, size / 2, size / 2, size * .72);
-        diffuser.addColorStop(0, '#f59e0b');
-        diffuser.addColorStop(.2, '#ea580c');
-        diffuser.addColorStop(.48, '#0d9488');
-        diffuser.addColorStop(.76, '#1e1b4b');
-        diffuser.addColorStop(1, '#1e1b4b');
+        sourceContext.fillStyle = '#091426';
+        sourceContext.fillRect(0, 0, size, size);
+        const diffuser = sourceContext.createRadialGradient(size / 2, size * .5, size * .005, size / 2, size * .5, size * .72);
+        diffuser.addColorStop(0, '#fff4d6');
+        diffuser.addColorStop(.08, '#ffd166');
+        diffuser.addColorStop(.2, '#f59e0b');
+        diffuser.addColorStop(.42, '#13294b');
+        diffuser.addColorStop(.76, '#091426');
+        diffuser.addColorStop(1, '#091426');
         sourceContext.fillStyle = diffuser;
         sourceContext.fillRect(0, 0, size, size);
 
-        const jewelColors = ['#e11d48', '#f59e0b', '#10b981', '#2563eb', '#7c3aed', '#06b6d4'];
+        const jewelColors = ['#f59e0b', '#f472b6', '#22d3ee', '#a78bfa', '#e2e8f0'];
         const nextRandom = (() => {
           let seed = sourceSeed;
           return () => random(seed++);
@@ -199,7 +202,7 @@
           sourceContext.save();
           sourceContext.translate(x, y);
           sourceContext.rotate(angle);
-          sourceContext.globalAlpha = .72 + nextRandom() * .2;
+          sourceContext.globalAlpha = .55 + nextRandom() * .25;
           sourceContext.beginPath();
 
           switch (index % 5) {
@@ -236,25 +239,32 @@
           }
 
           sourceContext.closePath();
-          const glass = sourceContext.createRadialGradient(-radius * .28, -radius * .32, radius * .08, 0, 0, radius * 1.55);
-          glass.addColorStop(0, color);
+          const glass = sourceContext.createRadialGradient(-radius * .28, -radius * .32, radius * .04, 0, 0, radius * 1.55);
+          glass.addColorStop(0, 'rgba(255, 250, 231, .72)');
+          glass.addColorStop(.16, color);
           glass.addColorStop(.68, color);
-          glass.addColorStop(1, '#1e1b4b');
+          glass.addColorStop(1, 'rgba(9, 20, 38, .32)');
           sourceContext.fillStyle = glass;
-          sourceContext.globalCompositeOperation = 'source-over';
+          sourceContext.globalCompositeOperation = 'screen';
           sourceContext.fill();
-          sourceContext.strokeStyle = 'rgba(12, 10, 24, 0.85)';
-          sourceContext.lineWidth = (1.5 + nextRandom()) / sourceDpr;
+          sourceContext.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+          sourceContext.lineWidth = 1.2 / sourceDpr;
           sourceContext.stroke();
-          sourceContext.strokeStyle = 'rgba(255, 207, 123, .26)';
-          sourceContext.lineWidth = .7 / sourceDpr;
+          sourceContext.beginPath();
+          sourceContext.ellipse(-radius * .32, -radius * .32, radius * .2, radius * .09, -.55, .1, Math.PI * 1.15);
+          sourceContext.strokeStyle = 'rgba(255, 252, 240, 0.9)';
+          sourceContext.lineWidth = .9 / sourceDpr;
           sourceContext.stroke();
+          sourceContext.fillStyle = 'rgba(255, 252, 240, 0.9)';
+          sourceContext.beginPath();
+          sourceContext.arc(-radius * .2, -radius * .38, radius * .045, 0, Math.PI * 2);
+          sourceContext.fill();
           sourceContext.restore();
         }
 
         sourceContext.globalCompositeOperation = 'source-over';
         sourceContext.lineCap = 'round';
-        sourceContext.lineWidth = 1.8 / sourceDpr;
+        sourceContext.lineWidth = 1 / sourceDpr;
         for (let line = 0; line < 35; line++) {
           sourceContext.beginPath();
           const startAngle = nextRandom() * Math.PI * 2;
@@ -268,12 +278,13 @@
             sourceCenter + (nextRandom() - .5) * size,
             sourceCenter + (nextRandom() - .5) * size
           );
-          sourceContext.strokeStyle = 'rgba(12, 10, 24, 0.85)';
-          sourceContext.globalAlpha = .68 + nextRandom() * .22;
+          sourceContext.strokeStyle = line % 2 ? 'rgba(255, 224, 153, .38)' : 'rgba(255, 252, 240, .32)';
+          sourceContext.globalAlpha = .25;
           sourceContext.stroke();
         }
 
         sourceContext.globalCompositeOperation = 'screen';
+        sourceContext.globalAlpha = 1;
         for (let glint = 0; glint < 45; glint++) {
           const angle = nextRandom() * Math.PI * 2;
           const distance = Math.sqrt(nextRandom()) * radialExtent;
