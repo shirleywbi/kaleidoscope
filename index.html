@@ -108,8 +108,8 @@
       <h2 id="modal-title">A world in motion.</h2>
       <p class="modal-intro" id="modal-description">Take a breath, turn the dial, and let the colours find their own way.</p>
       <ul class="instructions">
-        <li><span class="instruction-icon" aria-hidden="true">← →</span><span>Press and hold the arrows on screen or your keyboard to smoothly turn the kaleidoscope.</span></li>
-        <li><span class="instruction-icon" aria-hidden="true">✦</span><span>Each turn shifts the mirrored mineral-glass shards into a new arrangement.</span></li>
+        <li><span class="instruction-icon" aria-hidden="true">← →</span><span>Tap the arrows or use your keyboard to turn the kaleidoscope.</span></li>
+        <li><span class="instruction-icon" aria-hidden="true">✦</span><span>Each turn creates a fresh arrangement of glass beads and mirrored shards.</span></li>
         <li><span class="instruction-icon" aria-hidden="true">?</span><span>Tap the question mark anytime to see these tips again.</span></li>
       </ul>
       <button class="start-button" id="start" type="button">Enter the kaleidoscope <span aria-hidden="true">→</span></button>
@@ -121,25 +121,18 @@
       const ctx = canvas.getContext('2d', { alpha: true });
       const modal = document.querySelector('#instructions');
       const entropy = new Uint32Array(1);
-      window.crypto.getRandomValues(entropy);
-      const patternSeed = entropy[0];
       const foldCounts = [7, 9, 11, 12];
-      const symmetry = foldCounts[entropy[0] % foldCounts.length];
-      const sectorCount = symmetry * 2;
+      let patternSeed = 0;
+      let symmetry = 7;
+      let sectorCount = symmetry * 2;
+      let sourceSeed = 1;
+      let palette = [];
+      let wedgeAngle = Math.PI / symmetry;
       let rotation = 0;
       let width = 0;
       let height = 0;
       let dpr = 1;
-      let renderFrame = 0;
-      let holdFrame = 0;
-      let holdDirection = 0;
-      let holdStartedAt = 0;
-      let holdBaseRotation = 0;
-      let lastFrameTime = 0;
-      let lastColorRender = 0;
-      let lastRenderTime = 0;
       let sourceShapes = [];
-      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
       function resize() {
         width = window.innerWidth;
@@ -151,7 +144,7 @@
         canvas.style.width = `${side}px`;
         canvas.style.height = `${side}px`;
         buildSourceShapes(side);
-        scheduleRender();
+        render(0);
       }
 
       function random(seed) {
@@ -161,24 +154,32 @@
         return ((value ^ (value >>> 15)) >>> 0) / 4294967296;
       }
 
-      const sourceSeed = 1 + Math.floor(random(patternSeed) * 100000);
       const palettes = [
         [186, 218, 278, 18, 344, 48],
         [151, 190, 226, 8, 320, 52],
         [204, 242, 292, 28, 352, 116],
         [166, 198, 250, 12, 326, 46]
       ];
-      const palette = palettes[(entropy[0] >>> 8) % palettes.length];
       const ringCount = 4;
-      const wedgeAngle = Math.PI / symmetry;
-      const ringSegments = [5, 5, 6, 7];
+      const ringSegments = [5, 7, 9, 11];
+      const ringRadii = [0, .22, .45, .72, 1];
+
+      function seedPattern() {
+        window.crypto.getRandomValues(entropy);
+        patternSeed = entropy[0];
+        symmetry = foldCounts[patternSeed % foldCounts.length];
+        sectorCount = symmetry * 2;
+        wedgeAngle = Math.PI / symmetry;
+        sourceSeed = 1 + Math.floor(random(patternSeed) * 100000);
+        palette = palettes[(patternSeed >>> 8) % palettes.length];
+      }
 
       function buildSourceShapes(side) {
         const maxRadius = side * .47;
         sourceShapes = [];
         for (let ring = 0; ring < ringCount; ring++) {
-          const innerRadius = maxRadius * ring / ringCount;
-          const outerRadius = maxRadius * (ring + 1) / ringCount;
+          const innerRadius = maxRadius * ringRadii[ring];
+          const outerRadius = maxRadius * ringRadii[ring + 1];
           const count = ringSegments[ring];
           const angularWidth = wedgeAngle / count;
           for (let index = 0; index < count; index++) {
@@ -201,7 +202,7 @@
         const morphTime = time * shape.speed + shape.phase;
         const radialSpan = shape.outerRadius - shape.innerRadius;
         const angularSpan = shape.endAngle - shape.startAngle;
-        const overlap = .075;
+        const overlap = .035;
         const innerRadius = Math.max(0, shape.innerRadius - radialSpan * overlap);
         const outerRadius = shape.outerRadius + radialSpan * overlap;
         const centerAngle = (shape.startAngle + shape.endAngle) / 2
@@ -242,9 +243,12 @@
         ctx.closePath();
         const hue = (shape.hue + Math.sin(morphTime * .19 + shape.phase) * 18 + rotation * 3 + 360) % 360;
         const light = 38 + Math.floor(random(shape.seed + 11) * 18);
-        const opacity = .68 + random(shape.seed + 12) * .14;
+        const opacity = .58 + random(shape.seed + 12) * .22;
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
         ctx.fillStyle = `hsla(${hue}, 88%, ${light}%, ${opacity})`;
         ctx.fill();
+        ctx.restore();
         ctx.strokeStyle = 'rgba(17, 12, 33, .72)';
         ctx.lineWidth = Math.max(1, 1.35 / dpr);
         ctx.stroke();
@@ -254,6 +258,27 @@
         ctx.strokeStyle = `hsla(${hue + 40}, 95%, 82%, .34)`;
         ctx.lineWidth = Math.max(.7, .85 / dpr);
         ctx.stroke();
+      }
+
+      function drawCoreBeads(time, radius) {
+        const beadCount = 7;
+        const beadOrbit = radius * .105;
+        for (let bead = 0; bead < beadCount; bead++) {
+          const angle = -wedgeAngle / 2 + (bead + .5) * wedgeAngle / beadCount;
+          const pulse = .9 + Math.sin(time * .6 + bead * 1.7 + patternSeed) * .1;
+          const beadRadius = radius * .012 * pulse;
+          const x = Math.cos(angle) * beadOrbit;
+          const y = Math.sin(angle) * beadOrbit;
+          ctx.save();
+          ctx.globalCompositeOperation = 'screen';
+          ctx.fillStyle = `hsla(${palette[bead % palette.length]}, 96%, 76%, .8)`;
+          ctx.shadowColor = 'rgba(255, 222, 164, .85)';
+          ctx.shadowBlur = beadRadius * 1.8;
+          ctx.beginPath();
+          ctx.arc(x, y, beadRadius, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
       }
 
       function render(time) {
@@ -266,11 +291,13 @@
         ctx.fillRect(0, 0, side, side);
         ctx.save();
         ctx.translate(side / 2, side / 2);
-        const chamberGlow = ctx.createRadialGradient(0, 0, radius * .06, 0, 0, radius * 1.12);
-        chamberGlow.addColorStop(0, 'rgba(112, 62, 153, .95)');
-        chamberGlow.addColorStop(.28, 'rgba(39, 93, 143, .9)');
-        chamberGlow.addColorStop(.62, 'rgba(126, 48, 113, .88)');
-        chamberGlow.addColorStop(1, 'rgba(32, 54, 105, .94)');
+        const chamberGlow = ctx.createRadialGradient(0, 0, radius * .015, 0, 0, radius * 1.12);
+        chamberGlow.addColorStop(0, 'rgba(255, 231, 183, 1)');
+        chamberGlow.addColorStop(.08, 'rgba(246, 165, 111, .98)');
+        chamberGlow.addColorStop(.22, 'rgba(99, 65, 153, .94)');
+        chamberGlow.addColorStop(.48, 'rgba(35, 91, 147, .92)');
+        chamberGlow.addColorStop(.76, 'rgba(111, 42, 105, .86)');
+        chamberGlow.addColorStop(1, 'rgba(20, 32, 76, .9)');
         ctx.fillStyle = chamberGlow;
         ctx.beginPath();
         ctx.arc(0, 0, radius * 1.12, 0, Math.PI * 2);
@@ -287,71 +314,25 @@
           ctx.closePath();
           ctx.clip();
           for (const shape of sourceShapes) drawShape(shape, time);
+          drawCoreBeads(time, radius);
+          ctx.save();
+          ctx.globalAlpha = .14;
+          ctx.scale(1, 1.035);
+          for (const shape of sourceShapes) {
+            if (shape.innerRadius >= radius * .45) drawShape(shape, time);
+          }
+          ctx.restore();
           ctx.restore();
         }
         ctx.restore();
       }
 
-      function scheduleRender() {
-        if (renderFrame) return;
-        renderFrame = requestAnimationFrame(animate);
-      }
-
-      function animate(timestamp) {
-        renderFrame = 0;
-        if (timestamp - lastRenderTime >= 1000 / 30 || !lastRenderTime) {
-          lastRenderTime = timestamp;
-          render(reducedMotion.matches ? 0 : timestamp / 1000);
-        }
-        if (!reducedMotion.matches) renderFrame = requestAnimationFrame(animate);
-      }
-
-      function animateHold(timestamp) {
-        if (!holdDirection) return;
-        if (lastFrameTime) {
-          rotation += holdDirection * Math.min((timestamp - lastFrameTime) / 1000, .05) * 1.5;
-          canvas.style.transform = `translate(-50%, -50%) rotate(${rotation}rad)`;
-          if (timestamp - lastColorRender >= 50) {
-            lastColorRender = timestamp;
-            scheduleRender();
-          }
-        }
-        lastFrameTime = timestamp;
-        holdFrame = requestAnimationFrame(animateHold);
-      }
-
-      function startHold(direction) {
-        if (holdDirection) return;
-        holdDirection = direction;
-        holdStartedAt = performance.now();
-        holdBaseRotation = rotation;
-        lastFrameTime = 0;
-        lastColorRender = 0;
-        canvas.style.transitionDuration = '0ms';
-        if (!reducedMotion.matches) holdFrame = requestAnimationFrame(animateHold);
-      }
-
-      function stopHold(commitTap = true) {
-        if (!holdDirection) return;
-        const direction = holdDirection;
-        const heldFor = performance.now() - holdStartedAt;
-        holdDirection = 0;
-        if (holdFrame) cancelAnimationFrame(holdFrame);
-        holdFrame = 0;
-        lastFrameTime = 0;
-        if (commitTap && (heldFor < 140 || reducedMotion.matches)) {
-          rotation = holdBaseRotation + direction * Math.PI / 12;
-          canvas.style.transitionDuration = reducedMotion.matches ? '0ms' : '240ms';
-          canvas.style.transform = `translate(-50%, -50%) rotate(${rotation}rad)`;
-          scheduleRender();
-        }
-      }
-
       function turnOnce(direction) {
-        canvas.style.transitionDuration = reducedMotion.matches ? '0ms' : '240ms';
         rotation += direction * Math.PI / 12;
         canvas.style.transform = `translate(-50%, -50%) rotate(${rotation}rad)`;
-        scheduleRender();
+        seedPattern();
+        buildSourceShapes(Math.hypot(width, height));
+        render(0);
       }
 
       function openModal() {
@@ -365,28 +346,7 @@
 
       for (const [id, direction] of [['previous', -1], ['next', 1]]) {
         const button = document.querySelector(`#${id}`);
-        let suppressClick = false;
-        button.addEventListener('pointerdown', event => {
-          event.preventDefault();
-          startHold(direction);
-          if (button.setPointerCapture) button.setPointerCapture(event.pointerId);
-        });
-        button.addEventListener('pointerup', () => {
-          suppressClick = true;
-          stopHold();
-        });
-        button.addEventListener('pointercancel', () => {
-          suppressClick = false;
-          stopHold(false);
-        });
-        button.addEventListener('lostpointercapture', () => stopHold(false));
-        button.addEventListener('click', () => {
-          if (suppressClick) {
-            suppressClick = false;
-            return;
-          }
-          turnOnce(direction);
-        });
+        button.addEventListener('click', () => turnOnce(direction));
       }
       document.querySelector('#help').addEventListener('click', openModal);
       document.querySelector('#start').addEventListener('click', closeModal);
@@ -395,15 +355,12 @@
       document.addEventListener('keydown', event => {
         if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
           event.preventDefault();
-          if (!event.repeat) startHold(event.key === 'ArrowLeft' ? -1 : 1);
+          if (!event.repeat) turnOnce(event.key === 'ArrowLeft' ? -1 : 1);
         }
         if (event.key === 'Escape' && !modal.classList.contains('is-hidden')) closeModal();
       });
-      document.addEventListener('keyup', event => {
-        if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') stopHold();
-      });
-      window.addEventListener('blur', () => stopHold(false));
       window.addEventListener('resize', resize, { passive: true });
+      seedPattern();
       resize();
     })();
   </script>

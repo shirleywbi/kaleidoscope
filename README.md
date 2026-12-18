@@ -1,10 +1,10 @@
 # Kaleidoscope
 
-A full-screen 90s-toy-inspired kaleidoscope built from a randomly seeded wedge reflected across 7, 9, 11, or 12 mirror axes. Its alternating, parity-flipped slices form a centered four-band stained-glass mosaic of interlocking jewel-toned shards. The shapes continuously stretch and morph as the wheel turns.
+A full-screen optical kaleidoscope built from a randomly seeded wedge reflected across 7, 9, 11, or 12 mirror axes. Its alternating, parity-flipped slices form a bright central mandala with jewel-toned beads and stretched, layered mirror reflections in the outer tunnel. The image stays still until a turn control or arrow key generates a new arrangement.
 
 ## Use it
 
-- Press and hold the left/right controls or **← / →** arrow keys to smoothly turn the wheel and slowly shift its colours. A short press nudges it by one step.
+- Click the left/right controls or press **← / →** to turn the wheel and generate a fresh arrangement.
 - Open the **?** button at any time to revisit the instructions.
 
 ## GitHub Pages
