@@ -146,6 +146,11 @@
         scheduleRender();
       }
 
+      function random(seed) {
+        const value = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
+        return value - Math.floor(value);
+      }
+
       function drawPane(x, y, paneWidth, paneHeight, hue, seed, band) {
         const morph = rotation * .55 + seed * 1.71;
         const shape = ((morph % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
@@ -231,15 +236,30 @@
           for (let band = 0; band < bandCount; band++) {
             const innerRadius = band * bandWidth;
             const outerRadius = (band + 1) * bandWidth;
-            const slots = band % 2 === 0 ? 3 : 2;
+            const slots = 2 + Math.floor(random(i * 97 + band * 23) * 3);
             for (let slot = 0; slot < slots; slot++) {
               const seed = 1 + i * 19 + band * 7 + slot * 3;
-              const angle = (slot + .5 + .13 * Math.sin(rotation * .8 + seed)) * wedgeAngle / slots;
-              const distance = (innerRadius + outerRadius) / 2 + Math.sin(rotation * .6 + seed * 1.7) * bandWidth * .08;
-              const paneWidth = Math.max(18, distance * wedgeAngle / slots * .88);
-              const paneHeight = bandWidth * (.9 + .09 * Math.sin(rotation * .5 + seed));
-              const hue = (i * 43 + band * 57 + slot * 29 + hueShift) % 360;
+              const cellAngle = wedgeAngle / slots;
+              const angle = (slot + .5 + (random(seed) - .5) * .34) * cellAngle;
+              const distance = (innerRadius + outerRadius) / 2 + (random(seed + 11) - .5) * bandWidth * .3;
+              const paneWidth = Math.max(18, distance * cellAngle * (1.12 + random(seed + 17) * .25));
+              const paneHeight = bandWidth * (1.08 + random(seed + 29) * .22);
+              const hue = (i * 43 + band * 57 + slot * 29 + random(seed + 37) * 54 + hueShift) % 360;
               drawPane(Math.cos(angle) * distance, Math.sin(angle) * distance, paneWidth, paneHeight, hue, seed, band);
+              if (random(seed + 53) > .68) {
+                const overlayAngle = angle + (random(seed + 61) - .5) * cellAngle * .55;
+                const overlayDistance = distance + (random(seed + 71) - .5) * bandWidth * .45;
+                const overlayScale = .42 + random(seed + 83) * .3;
+                drawPane(
+                  Math.cos(overlayAngle) * overlayDistance,
+                  Math.sin(overlayAngle) * overlayDistance,
+                  paneWidth * overlayScale,
+                  paneHeight * overlayScale,
+                  hue + 75 + random(seed + 97) * 90,
+                  seed + 101,
+                  band
+                );
+              }
             }
           }
 
