@@ -123,7 +123,7 @@
       const entropy = new Uint32Array(1);
       window.crypto.getRandomValues(entropy);
       const patternSeed = entropy[0];
-      const foldCounts = [7, 9, 11, 13];
+      const foldCounts = [7, 9, 11, 12];
       const symmetry = foldCounts[entropy[0] % foldCounts.length];
       const sectorCount = symmetry * 2;
       let rotation = 0;
@@ -169,43 +169,29 @@
         [166, 198, 250, 12, 326, 46]
       ];
       const palette = palettes[(entropy[0] >>> 8) % palettes.length];
-      const ringCount = 13;
+      const ringCount = 4;
       const wedgeAngle = Math.PI / symmetry;
+      const ringSegments = [5, 5, 6, 7];
 
       function buildSourceShapes(side) {
-        const maxRadius = side * .46;
-        const ringSpacing = maxRadius * .9 / (ringCount - 1);
+        const maxRadius = side * .47;
         sourceShapes = [];
         for (let ring = 0; ring < ringCount; ring++) {
-          const radial = .05 + .9 * ring / (ringCount - 1);
-          const arcLength = maxRadius * radial * wedgeAngle;
-          const count = Math.max(1, Math.min(8, Math.floor(arcLength / (height * .08))));
-          const slotWidth = arcLength / count;
+          const innerRadius = maxRadius * ring / ringCount;
+          const outerRadius = maxRadius * (ring + 1) / ringCount;
+          const count = ringSegments[ring];
+          const angularWidth = wedgeAngle / count;
           for (let index = 0; index < count; index++) {
-            const seed = sourceSeed + ring * 1009 + index * 97;
-            const slotAngle = ((index + .5) / count - .5) * wedgeAngle;
-            const angle = slotAngle + (random(seed + 1) - .5) * wedgeAngle / count * .24;
-            const radialPosition = ring === 0 || ring === ringCount - 1
-              ? radial
-              : radial + (random(seed + 2) - .5) * ringSpacing / maxRadius * .12;
-            const radius = radialPosition * maxRadius;
-            const size = Math.min(
-              height * (.015 + random(seed + 3) * .0225),
-              ringSpacing * .32,
-              slotWidth * .34,
-              radius * .82
-            );
             sourceShapes.push({
-              x: Math.cos(angle) * radius,
-              y: Math.sin(angle) * radius,
-              radius: size,
-              sides: 3 + Math.floor(random(seed + 4) * 6),
-              lobes: 3 + Math.floor(random(seed + 5) * 6),
-              hue: palette[Math.floor(random(seed + 6) * palette.length)],
-              phase: random(seed + 7) * Math.PI * 2,
-              speed: .32 + random(seed + 8) * .62,
-              angle: random(seed + 9) * Math.PI * 2,
-              seed
+              innerRadius,
+              outerRadius,
+              startAngle: -wedgeAngle / 2 + index * angularWidth,
+              endAngle: -wedgeAngle / 2 + (index + 1) * angularWidth,
+              hue: palette[(ring * 2 + index + Math.floor(random(sourceSeed + ring * 29 + index) * 3)) % palette.length],
+              phase: random(sourceSeed + ring * 1009 + index * 97 + 7) * Math.PI * 2,
+              speed: .28 + random(sourceSeed + ring * 1009 + index * 97 + 8) * .55,
+              type: Math.floor(random(sourceSeed + ring * 1009 + index * 97 + 9) * 4),
+              seed: sourceSeed + ring * 1009 + index * 97
             });
           }
         }
@@ -213,37 +199,60 @@
 
       function drawShape(shape, time) {
         const morphTime = time * shape.speed + shape.phase;
-        const centerX = shape.x + Math.sin(morphTime * .31) * shape.radius * .08;
-        const centerY = shape.y + Math.cos(morphTime * .27) * shape.radius * .08;
-        const points = [];
-        for (let vertex = 0; vertex < shape.sides; vertex++) {
-          const angle = shape.angle + vertex * Math.PI * 2 / shape.sides;
-          const waveA = Math.sin(morphTime + shape.phase + vertex * 1.7);
-          const waveB = Math.cos(morphTime * .63 + shape.phase * 1.3 + vertex * 2.2);
-          const lobes = Math.sin(angle * shape.lobes + morphTime * .47 + shape.phase);
-          const distance = shape.radius * (.78 + waveA * .09 + waveB * .06 + lobes * .13);
-          points.push([centerX + Math.cos(angle + morphTime * .035) * distance, centerY + Math.sin(angle + morphTime * .035) * distance]);
+        const radialSpan = shape.outerRadius - shape.innerRadius;
+        const angularSpan = shape.endAngle - shape.startAngle;
+        const overlap = .075;
+        const innerRadius = Math.max(0, shape.innerRadius - radialSpan * overlap);
+        const outerRadius = shape.outerRadius + radialSpan * overlap;
+        const centerAngle = (shape.startAngle + shape.endAngle) / 2
+          + Math.sin(morphTime * .37) * angularSpan * .025;
+        const halfAngle = angularSpan * (.5 + overlap);
+        const leftAngle = centerAngle - halfAngle;
+        const rightAngle = centerAngle + halfAngle;
+        const middleAngle = (leftAngle + rightAngle) / 2;
+        const outerBulge = Math.cos(morphTime * .81 + shape.phase) * radialSpan * .065;
+        const point = (radius, angle) => [Math.cos(angle) * radius, Math.sin(angle) * radius];
+        const innerLeft = point(innerRadius, leftAngle);
+        const innerRight = point(innerRadius, rightAngle);
+        const outerRight = point(outerRadius, rightAngle);
+        const outerLeft = point(outerRadius, leftAngle);
+        const innerControl = point(Math.max(0, innerRadius + radialSpan * (.18 + .09 * Math.sin(morphTime + shape.phase))), middleAngle);
+        const outerControl = point(outerRadius + outerBulge, middleAngle + Math.sin(morphTime * .53) * angularSpan * .035);
+        if (shape.type === 0) outerControl[0] += Math.cos(middleAngle) * radialSpan * .08;
+        if (shape.type === 1) innerControl[0] -= Math.cos(middleAngle) * radialSpan * .08;
+        if (shape.type === 2) outerControl[1] += Math.sin(middleAngle) * radialSpan * .12;
+        if (shape.type === 3) {
+          innerControl[1] -= Math.sin(middleAngle) * radialSpan * .1;
+          outerControl[1] += Math.sin(middleAngle) * radialSpan * .1;
         }
 
         ctx.beginPath();
-        for (let vertex = 0; vertex < points.length; vertex++) {
-          const current = points[vertex];
-          const next = points[(vertex + 1) % points.length];
-          const midpointX = (current[0] + next[0]) / 2;
-          const midpointY = (current[1] + next[1]) / 2;
-          if (vertex === 0) {
-            const previous = points[points.length - 1];
-            ctx.moveTo((previous[0] + current[0]) / 2, (previous[1] + current[1]) / 2);
-          }
-          ctx.quadraticCurveTo(current[0], current[1], midpointX, midpointY);
+        ctx.moveTo(...innerLeft);
+        if (shape.type === 0) {
+          ctx.lineTo(...innerControl);
+          ctx.lineTo(...innerRight);
+          ctx.lineTo(...outerRight);
+          ctx.lineTo(...outerControl);
+          ctx.lineTo(...outerLeft);
+        } else {
+          ctx.quadraticCurveTo(...innerControl, ...innerRight);
+          ctx.lineTo(...outerRight);
+          ctx.quadraticCurveTo(...outerControl, ...outerLeft);
         }
         ctx.closePath();
-        const hue = (shape.hue + Math.sin(morphTime * .17 + shape.phase) * 18 + rotation * 4 + 360) % 360;
-        const light = 34 + Math.floor(random(shape.seed + 11) * 25);
-        ctx.fillStyle = `hsla(${hue}, 84%, ${light}%, .84)`;
+        const hue = (shape.hue + Math.sin(morphTime * .19 + shape.phase) * 18 + rotation * 3 + 360) % 360;
+        const light = 38 + Math.floor(random(shape.seed + 11) * 18);
+        const opacity = .68 + random(shape.seed + 12) * .14;
+        ctx.fillStyle = `hsla(${hue}, 88%, ${light}%, ${opacity})`;
         ctx.fill();
-        ctx.strokeStyle = 'rgba(12, 8, 24, .72)';
-        ctx.lineWidth = Math.max(1, 1.2 / dpr);
+        ctx.strokeStyle = 'rgba(17, 12, 33, .72)';
+        ctx.lineWidth = Math.max(1, 1.35 / dpr);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(...innerLeft);
+        ctx.quadraticCurveTo(...innerControl, ...innerRight);
+        ctx.strokeStyle = `hsla(${hue + 40}, 95%, 82%, .34)`;
+        ctx.lineWidth = Math.max(.7, .85 / dpr);
         ctx.stroke();
       }
 
@@ -252,12 +261,21 @@
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.clearRect(0, 0, width, height);
         const side = Math.hypot(width, height);
-        const radius = side * .46;
-        ctx.fillStyle = '#100b22';
+        const radius = side * .47;
+        ctx.fillStyle = '#110d2a';
         ctx.fillRect(0, 0, side, side);
         ctx.save();
         ctx.translate(side / 2, side / 2);
-        const wedgeRadius = radius * 1.1;
+        const chamberGlow = ctx.createRadialGradient(0, 0, radius * .06, 0, 0, radius * 1.12);
+        chamberGlow.addColorStop(0, 'rgba(112, 62, 153, .95)');
+        chamberGlow.addColorStop(.28, 'rgba(39, 93, 143, .9)');
+        chamberGlow.addColorStop(.62, 'rgba(126, 48, 113, .88)');
+        chamberGlow.addColorStop(1, 'rgba(32, 54, 105, .94)');
+        ctx.fillStyle = chamberGlow;
+        ctx.beginPath();
+        ctx.arc(0, 0, radius * 1.12, 0, Math.PI * 2);
+        ctx.fill();
+        const wedgeRadius = radius * 1.05;
         for (let i = 0; i < sectorCount; i++) {
           ctx.save();
           ctx.rotate(i * wedgeAngle);

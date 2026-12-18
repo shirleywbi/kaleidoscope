@@ -1,6 +1,6 @@
 # Kaleidoscope
 
-A full-screen 90s-toy-inspired kaleidoscope built from a randomly seeded wedge reflected across 7, 9, 11, or 13 mirror axes. Its alternating, parity-flipped slices form a centered, 13-band mineral-glass mosaic. Individual shapes are spaced apart, brightly contrasted, and continuously morph as the wheel turns.
+A full-screen 90s-toy-inspired kaleidoscope built from a randomly seeded wedge reflected across 7, 9, 11, or 12 mirror axes. Its alternating, parity-flipped slices form a centered four-band stained-glass mosaic of interlocking jewel-toned shards. The shapes continuously stretch and morph as the wheel turns.
 
 ## Use it
 
