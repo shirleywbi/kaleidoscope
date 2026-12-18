@@ -1,6 +1,6 @@
 # Kaleidoscope
 
-A full-screen optical kaleidoscope built from a randomly seeded wedge reflected across 7, 9, 11, or 12 mirror axes. Its alternating, parity-flipped slices form a bright central mandala with jewel-toned beads and stretched, layered mirror reflections in the outer tunnel. The image stays still until a turn control or arrow key generates a new arrangement.
+A full-screen optical kaleidoscope built from a freshly seeded stained-glass collage reflected through 8, 10, 12, or 14 alternating mirror wedges. A crisp mandala core sits inside a softly blurred teal mirror tunnel. The image stays still until a turn control or arrow key generates a new arrangement.
 
 ## Use it
 
