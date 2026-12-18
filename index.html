@@ -181,8 +181,8 @@
         glass.addColorStop(1, `hsla(${hue + 62}, 88%, 22%, .99)`);
         ctx.fillStyle = glass;
         ctx.fill();
-        ctx.strokeStyle = 'rgba(8, 7, 20, .96)';
-        ctx.lineWidth = Math.max(2, 3 / dpr);
+        ctx.strokeStyle = 'rgba(18, 12, 31, .3)';
+        ctx.lineWidth = Math.max(.65, 1 / dpr);
         ctx.stroke();
 
         ctx.save();
@@ -223,7 +223,7 @@
         ctx.fillRect(0, 0, side, side);
         ctx.save();
         ctx.translate(side / 2, side / 2);
-        ctx.globalCompositeOperation = 'screen';
+        ctx.globalCompositeOperation = 'source-over';
         for (let i = 0; i < symmetry; i++) {
           ctx.save();
           ctx.rotate(i * Math.PI * 2 / symmetry);
@@ -243,32 +243,21 @@
             }
           }
 
-          ctx.globalCompositeOperation = 'source-over';
-          ctx.strokeStyle = 'rgba(12, 8, 22, .76)';
-          ctx.lineWidth = Math.max(1.5, 2 / dpr);
+          ctx.strokeStyle = 'rgba(12, 8, 22, .24)';
+          ctx.lineWidth = Math.max(.65, 1 / dpr);
           ctx.beginPath();
           ctx.moveTo(0, 0);
           ctx.lineTo(radius * Math.cos(wedgeAngle / 2), radius * Math.sin(wedgeAngle / 2));
           ctx.stroke();
-          ctx.globalCompositeOperation = 'screen';
-
           const centerHue = (i * 43 + hueShift + 30) % 360;
           ctx.fillStyle = `hsla(${centerHue}, 100%, 58%, .82)`;
           ctx.beginPath();
           ctx.arc(radius * .105, 0, radius * .045, 0, Math.PI * 2);
           ctx.fill();
-          ctx.strokeStyle = 'rgba(9, 6, 20, .94)';
-          ctx.lineWidth = Math.max(2, 3 / dpr);
+          ctx.strokeStyle = 'rgba(18, 12, 30, .42)';
+          ctx.lineWidth = Math.max(1, 1.5 / dpr);
           ctx.stroke();
           ctx.restore();
-        }
-        ctx.globalCompositeOperation = 'source-over';
-        for (let ring = 1; ring <= 5; ring++) {
-          ctx.beginPath();
-          ctx.arc(0, 0, radius * ring / 6, 0, Math.PI * 2);
-          ctx.strokeStyle = `rgba(8, 6, 20, ${ring % 2 ? .72 : .5})`;
-          ctx.lineWidth = Math.max(1.5, 2 / dpr);
-          ctx.stroke();
         }
         const jewel = ctx.createRadialGradient(0, 0, radius * .015, 0, 0, radius * .1);
         jewel.addColorStop(0, '#fff0a6');
@@ -279,8 +268,8 @@
         ctx.beginPath();
         ctx.arc(0, 0, radius * .09, 0, Math.PI * 2);
         ctx.fill();
-        ctx.strokeStyle = 'rgba(10, 6, 22, .94)';
-        ctx.lineWidth = Math.max(2, 3 / dpr);
+        ctx.strokeStyle = 'rgba(18, 12, 30, .45)';
+        ctx.lineWidth = Math.max(1, 1.5 / dpr);
         ctx.stroke();
         ctx.restore();
       }
