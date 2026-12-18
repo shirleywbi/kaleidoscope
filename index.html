@@ -189,15 +189,48 @@
         glass.addColorStop(1, `hsla(${hue + 28}, 90%, ${light - 10}%, .99)`);
         ctx.fillStyle = glass;
         ctx.fill();
-        ctx.strokeStyle = 'rgba(13, 9, 25, .2)';
-        ctx.lineWidth = Math.max(.5, .75 / dpr);
+        ctx.strokeStyle = 'rgba(13, 9, 25, .16)';
+        ctx.lineWidth = Math.max(.45, .65 / dpr);
         ctx.stroke();
 
-        ctx.strokeStyle = `hsla(${hue + 150}, 90%, 82%, .22)`;
-        ctx.lineWidth = Math.max(.6, .9 / dpr);
+        const area = Math.abs(
+          a[0] * (b[1] - c[1]) + b[0] * (c[1] - a[1]) + c[0] * (a[1] - b[1])
+        ) / 2;
+        const perimeter = Math.hypot(a[0] - b[0], a[1] - b[1])
+          + Math.hypot(b[0] - c[0], b[1] - c[1])
+          + Math.hypot(c[0] - a[0], c[1] - a[1]);
+        const paneRadius = 2 * area / perimeter * (.84 + random(seed + 19) * .1);
+        const shapeType = Math.floor(random(seed + 23) * 4);
+        const sides = [3, 4, 5, 6][shapeType];
+        const shapeRotation = random(seed + 29) * Math.PI * 2;
+        const panePoints = [];
         ctx.beginPath();
-        ctx.moveTo(a[0], a[1]);
-        ctx.lineTo((a[0] + b[0]) * .56 + c[0] * .44, (a[1] + b[1]) * .56 + c[1] * .44);
+        for (let point = 0; point < sides; point++) {
+          const angle = shapeRotation + point * Math.PI * 2 / sides;
+          const radiusVariation = .88 + random(seed * 13 + point * 7) * .24;
+          const px = x + Math.cos(angle) * paneRadius * radiusVariation;
+          const py = y + Math.sin(angle) * paneRadius * radiusVariation;
+          panePoints.push([px, py]);
+          if (point === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        const facet = ctx.createLinearGradient(x - paneRadius, y - paneRadius, x + paneRadius, y + paneRadius);
+        facet.addColorStop(0, `hsla(${hue + shapeType * 37 + 22}, 98%, ${light + 20}%, .95)`);
+        facet.addColorStop(.58, `hsla(${hue + shapeType * 37}, 96%, ${light + 7}%, .94)`);
+        facet.addColorStop(1, `hsla(${hue + shapeType * 37 - 18}, 90%, ${light - 8}%, .96)`);
+        ctx.fillStyle = facet;
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(15, 10, 28, .24)';
+        ctx.lineWidth = Math.max(.5, .7 / dpr);
+        ctx.stroke();
+
+        ctx.strokeStyle = `hsla(${hue + 150}, 90%, 86%, .38)`;
+        ctx.lineWidth = Math.max(.65, .9 / dpr);
+        ctx.beginPath();
+        ctx.moveTo(panePoints[0][0], panePoints[0][1]);
+        ctx.lineTo(panePoints[1][0], panePoints[1][1]);
+        if (sides > 4) ctx.lineTo(panePoints[2][0], panePoints[2][1]);
         ctx.stroke();
       }
 
